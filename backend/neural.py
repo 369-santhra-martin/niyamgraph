@@ -53,6 +53,10 @@ class Encoder:
     def features(self, words):
         x = np.zeros(len(self.index))
         for w in words:
+            if w not in self.index and w + "s" in self.index:
+                w += "s"
+            elif w not in self.index and w.endswith("s"):
+                w = w[:-1]
             if w in self.index:
                 x[self.index[w]] = 1
         return x / max(1, np.linalg.norm(x))

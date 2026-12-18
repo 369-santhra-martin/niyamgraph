@@ -1,4 +1,5 @@
-from backend.provisions import bootstrap, load
+from backend.provisions import bootstrap
+from backend.heldout import benchmark
 
 """Single-user loopback API. No network import or model selection via HTTP."""
 
@@ -77,6 +78,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(
                     dict(
                         docs=catalog(db),
+                        parts=[
+                            dict(r)
+                            for r in db.execute(
+                                "select id,para,known,body from chunks join history using(id,known) where source='fictional' and recorded_until is null"
+                            )
+                        ],
                         events=(
                             [
                                 dict(r)
@@ -101,7 +108,7 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 )
             if path == "/api/evaluate":
-                return self.reply(evaluate(db))
+                return self.reply(dict(**evaluate(db), challenge=benchmark(db)))
             if path in ["/api/source", "/api/file", "/api/preview"]:
                 params = parse_qs(u.query)
                 key = params["id"][0]

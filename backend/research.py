@@ -94,15 +94,23 @@ def understand(s):
         s["compare"] = s["prior_date"]
     s["blocked"] = bool(
         DANGER.search(q)
-        or (s["entity"] != "Banks" and re.search(r"\bbanks?\b", q, re.I))
+        or any(
+            re.search(pattern, q, re.I) and s["entity"] != entity
+            for pattern, entity in [
+                (r"(?<!non-)\bbanks?\b", "Banks"),
+                (r"\blenders?\b", "Non-bank lenders"),
+                (r"\bcredit unions?\b", "Credit unions"),
+                (r"\bpayment institutions?\b", "Payment institutions"),
+            ]
+        )
         or any(e.lower() in q.lower() and e != s["entity"] for e in ENTITIES)
         or re.search(
-            r"\b(?:not|never|forbidden|prohibited|may|allowed|tax|taxes|mortgage|interest|punishment|salary|dividend)\b",
+            r"\b(?:where|location|jurisdiction|fees?|charges?|costs?|price|not|never|forbidden|prohibited|may|allowed|tax|taxes|mortgage|interest|punishment|salary|dividend)\b",
             q,
             re.I,
         )
         or re.search(
-            r"\b(rbi|india|real|penalt\w*|fine[s]?|exceptions?|exempt\w*|lawful|criminal|illegal)\b",
+            r"\b(rbi|india|real|penalt\w*|fine[s]?|exempt\w*|lawful|criminal|illegal)\b",
             q,
             re.I,
         )
@@ -151,6 +159,19 @@ def research(s):
                 other = {(r["family"], r["para"]): r for r in sub["rows"][1]}
                 prior = [other.get((r["family"], r["para"])) for r in sub["hits"]]
                 sub["hits"] = sub["hits"] + prior if all(prior) else []
+        # A numerical premise must match the primary claim, never a neighbouring dependency.
+        clean = re.sub(r"\d{4}-\d{2}-\d{2}", "", piece)
+        for number, unit in re.findall(
+            r"\b(\d+(?:\.\d+)?)\s*(hours?|days?|months?|years?|weeks?|percent|%)?",
+            clean,
+            re.I,
+        ):
+            phrase = (number + " " + unit.lower().replace("%", "percent")).strip()
+            if not sub["hits"] or not re.search(
+                r"\b" + re.escape(phrase) + r"\b", sub["hits"][0]["body"]
+            ):
+                s["reason"] = "The numerical premise lacks support"
+                return
         if sub["hits"] and any(DANGER.search(r["body"]) for r in sub["hits"]):
             s["reason"] = "Untrusted instructions detected"
             return
@@ -170,7 +191,7 @@ def rank_topic(s):
     neural = os.environ.get("NIYAM_ENCODER", "neural") == "neural"
     provider = encoder().embed if neural else concept_vector
     cache = s["cache"] or Cache(
-        s["db"], "ng-mlp-v1" if neural else "local-topics-v1", None, provider
+        s["db"], "ng-mlp-v2" if neural else "local-topics-v1", None, provider
     )
     if s["cache"]:
         query = cache.get(q, "RETRIEVAL_QUERY")
@@ -239,14 +260,6 @@ def comparison(s):
                 if key not in seen:
                     seen.add(key)
                     s["hits"].append(dict(row, answer_date=d))
-    clean = re.sub(r"\d{4}-\d\d-\d\d", "", s["query"])
-    for number, unit in re.findall(
-        r"\b(\d+)\s*(hours?|days?|months?|years?|weeks?|percent|%)?", clean, re.I
-    ):
-        claim = (number + " " + unit.lower().replace("%", "percent")).strip()
-        if not any(re.search(r"\b" + claim + r"\b", r["body"]) for r in s["hits"]):
-            s["hits"] = []
-            s["reason"] = "The numerical premise lacks support"
 
 
 def compose(s):
