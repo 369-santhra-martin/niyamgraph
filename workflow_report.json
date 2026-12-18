@@ -1,0 +1,7 @@
+{
+  "cases": 80,
+  "passed": 80,
+  "top1_cases": 64,
+  "top1_correct": 64,
+  "withdrawal_cases": 16
+}

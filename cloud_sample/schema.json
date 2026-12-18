@@ -1,0 +1,52 @@
+[
+  {
+    "name": "document_id",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "clause_id",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "scope",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "published",
+    "type": "DATE",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "effective",
+    "type": "DATE",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "revision",
+    "type": "INTEGER",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "action",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "body",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "prior_id",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "provenance",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  }
+]

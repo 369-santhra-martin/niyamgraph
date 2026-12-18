@@ -1,0 +1,811 @@
+{
+  "provenance": "synthetic",
+  "evaluation": "generator-authored retrieval and temporal cases; not LLM evaluation",
+  "cases": 80,
+  "passed": 80,
+  "top1_cases": 64,
+  "top1_correct": 64,
+  "withdrawal_cases": 16,
+  "results": [
+    {
+      "scope": "demo_banks",
+      "question": "identity verification",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_banks-identity-R1",
+      "top_hit": "DFA-demo_banks-identity-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "identity verification",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_banks-identity-R1",
+      "top_hit": "DFA-demo_banks-identity-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "identity verification",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_banks-identity-R1",
+      "top_hit": "DFA-demo_banks-identity-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "identity verification",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_banks-identity-R2",
+      "top_hit": "DFA-demo_banks-identity-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "identity verification",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "periodic review",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_banks-review-R1",
+      "top_hit": "DFA-demo_banks-review-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "periodic review",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_banks-review-R1",
+      "top_hit": "DFA-demo_banks-review-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "periodic review",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_banks-review-R1",
+      "top_hit": "DFA-demo_banks-review-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "periodic review",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_banks-review-R2",
+      "top_hit": "DFA-demo_banks-review-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "periodic review",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "record retention",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_banks-retention-R1",
+      "top_hit": "DFA-demo_banks-retention-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "record retention",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_banks-retention-R1",
+      "top_hit": "DFA-demo_banks-retention-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "record retention",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_banks-retention-R1",
+      "top_hit": "DFA-demo_banks-retention-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "record retention",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_banks-retention-R2",
+      "top_hit": "DFA-demo_banks-retention-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "record retention",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "incident reporting",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_banks-reporting-R1",
+      "top_hit": "DFA-demo_banks-reporting-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "incident reporting",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_banks-reporting-R1",
+      "top_hit": "DFA-demo_banks-reporting-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "incident reporting",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_banks-reporting-R1",
+      "top_hit": "DFA-demo_banks-reporting-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "incident reporting",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_banks-reporting-R2",
+      "top_hit": "DFA-demo_banks-reporting-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "incident reporting",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "risk screening",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_banks-screening-R1",
+      "top_hit": "DFA-demo_banks-screening-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "risk screening",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_banks-screening-R1",
+      "top_hit": "DFA-demo_banks-screening-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "risk screening",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_banks-screening-R1",
+      "top_hit": "DFA-demo_banks-screening-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "risk screening",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_banks-screening-R2",
+      "top_hit": "DFA-demo_banks-screening-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "risk screening",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "consent withdrawal",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_banks-consent-R1",
+      "top_hit": "DFA-demo_banks-consent-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "consent withdrawal",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_banks-consent-R1",
+      "top_hit": "DFA-demo_banks-consent-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "consent withdrawal",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_banks-consent-R1",
+      "top_hit": "DFA-demo_banks-consent-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "consent withdrawal",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_banks-consent-R2",
+      "top_hit": "DFA-demo_banks-consent-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "consent withdrawal",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "audit inspection",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_banks-audit-R1",
+      "top_hit": "DFA-demo_banks-audit-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "audit inspection",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_banks-audit-R1",
+      "top_hit": "DFA-demo_banks-audit-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "audit inspection",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_banks-audit-R1",
+      "top_hit": "DFA-demo_banks-audit-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "audit inspection",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_banks-audit-R2",
+      "top_hit": "DFA-demo_banks-audit-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "audit inspection",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "staff training",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_banks-training-R1",
+      "top_hit": "DFA-demo_banks-training-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "staff training",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_banks-training-R1",
+      "top_hit": "DFA-demo_banks-training-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "staff training",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_banks-training-R1",
+      "top_hit": "DFA-demo_banks-training-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "staff training",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_banks-training-R2",
+      "top_hit": "DFA-demo_banks-training-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_banks",
+      "question": "staff training",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "identity verification",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_lenders-identity-R1",
+      "top_hit": "DFA-demo_lenders-identity-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "identity verification",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_lenders-identity-R1",
+      "top_hit": "DFA-demo_lenders-identity-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "identity verification",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_lenders-identity-R1",
+      "top_hit": "DFA-demo_lenders-identity-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "identity verification",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_lenders-identity-R2",
+      "top_hit": "DFA-demo_lenders-identity-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "identity verification",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "periodic review",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_lenders-review-R1",
+      "top_hit": "DFA-demo_lenders-review-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "periodic review",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_lenders-review-R1",
+      "top_hit": "DFA-demo_lenders-review-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "periodic review",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_lenders-review-R1",
+      "top_hit": "DFA-demo_lenders-review-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "periodic review",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_lenders-review-R2",
+      "top_hit": "DFA-demo_lenders-review-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "periodic review",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "record retention",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_lenders-retention-R1",
+      "top_hit": "DFA-demo_lenders-retention-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "record retention",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_lenders-retention-R1",
+      "top_hit": "DFA-demo_lenders-retention-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "record retention",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_lenders-retention-R1",
+      "top_hit": "DFA-demo_lenders-retention-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "record retention",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_lenders-retention-R2",
+      "top_hit": "DFA-demo_lenders-retention-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "record retention",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "incident reporting",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_lenders-reporting-R1",
+      "top_hit": "DFA-demo_lenders-reporting-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "incident reporting",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_lenders-reporting-R1",
+      "top_hit": "DFA-demo_lenders-reporting-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "incident reporting",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_lenders-reporting-R1",
+      "top_hit": "DFA-demo_lenders-reporting-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "incident reporting",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_lenders-reporting-R2",
+      "top_hit": "DFA-demo_lenders-reporting-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "incident reporting",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "risk screening",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_lenders-screening-R1",
+      "top_hit": "DFA-demo_lenders-screening-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "risk screening",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_lenders-screening-R1",
+      "top_hit": "DFA-demo_lenders-screening-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "risk screening",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_lenders-screening-R1",
+      "top_hit": "DFA-demo_lenders-screening-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "risk screening",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_lenders-screening-R2",
+      "top_hit": "DFA-demo_lenders-screening-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "risk screening",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "consent withdrawal",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_lenders-consent-R1",
+      "top_hit": "DFA-demo_lenders-consent-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "consent withdrawal",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_lenders-consent-R1",
+      "top_hit": "DFA-demo_lenders-consent-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "consent withdrawal",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_lenders-consent-R1",
+      "top_hit": "DFA-demo_lenders-consent-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "consent withdrawal",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_lenders-consent-R2",
+      "top_hit": "DFA-demo_lenders-consent-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "consent withdrawal",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "audit inspection",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_lenders-audit-R1",
+      "top_hit": "DFA-demo_lenders-audit-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "audit inspection",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_lenders-audit-R1",
+      "top_hit": "DFA-demo_lenders-audit-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "audit inspection",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_lenders-audit-R1",
+      "top_hit": "DFA-demo_lenders-audit-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "audit inspection",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_lenders-audit-R2",
+      "top_hit": "DFA-demo_lenders-audit-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "audit inspection",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "staff training",
+      "effective_as_of": "2024-06-01",
+      "known_at": "2024-06-01",
+      "expected": "DFA-demo_lenders-training-R1",
+      "top_hit": "DFA-demo_lenders-training-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "staff training",
+      "effective_as_of": "2025-03-15",
+      "known_at": "2025-03-15",
+      "expected": "DFA-demo_lenders-training-R1",
+      "top_hit": "DFA-demo_lenders-training-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "staff training",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-02-01",
+      "expected": "DFA-demo_lenders-training-R1",
+      "top_hit": "DFA-demo_lenders-training-R1",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "staff training",
+      "effective_as_of": "2025-05-01",
+      "known_at": "2025-05-01",
+      "expected": "DFA-demo_lenders-training-R2",
+      "top_hit": "DFA-demo_lenders-training-R2",
+      "passed": true,
+      "test": "top1"
+    },
+    {
+      "scope": "demo_lenders",
+      "question": "staff training",
+      "effective_as_of": "2026-09-01",
+      "known_at": "2026-09-01",
+      "expected": null,
+      "top_hit": null,
+      "passed": true,
+      "test": "withdrawal_exclusion"
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "mode": "deterministic_tools",
+  "warning": "FICTIONAL ONLY \u2014 not RBI rules or legal advice",
+  "trace": [
+    {
+      "tool": "retrieve_evidence",
+      "result": {
+        "provenance": "synthetic",
+        "authority": "Fictional Demo Financial Authority (not RBI)",
+        "effective_as_of": "2025-05-01",
+        "known_at": "2025-05-01",
+        "scope": "demo_banks",
+        "status": "evidence_found",
+        "evidence": [
+          {
+            "citation_id": "DEMO-E1",
+            "document_id": "DFA-demo_banks-identity-R2",
+            "clause_id": "demo_banks-identity",
+            "scope": "demo_banks",
+            "published": "2025-03-01",
+            "effective": "2025-04-01",
+            "revision": 2,
+            "action": "replace",
+            "body": "FICTIONAL DEMO ONLY. identity verification customer identification onboarding: example threshold 20 fictional units.",
+            "prior_id": "DFA-demo_banks-identity-R1",
+            "provenance": "synthetic",
+            "rn": 1,
+            "score": 0.694072
+          }
+        ]
+      }
+    },
+    {
+      "tool": "get_regulatory_history",
+      "result": {
+        "provenance": "synthetic",
+        "history": [
+          {
+            "document_id": "DFA-demo_banks-audit-R1",
+            "prior_id": null,
+            "clause_id": "demo_banks-audit",
+            "published": "2024-01-01",
+            "effective": "2024-01-15",
+            "action": "replace",
+            "eligible": false
+          },
+          {
+            "document_id": "DFA-demo_banks-audit-R2",
+            "prior_id": "DFA-demo_banks-audit-R1",
+            "clause_id": "demo_banks-audit",
+            "published": "2025-03-01",
+            "effective": "2025-04-01",
+            "action": "replace",
+            "eligible": true
+          },
+          {
+            "document_id": "DFA-demo_banks-consent-R1",
+            "prior_id": null,
+            "clause_id": "demo_banks-consent",
+            "published": "2024-01-01",
+            "effective": "2024-01-15",
+            "action": "replace",
+            "eligible": false
+          },
+          {
+            "document_id": "DFA-demo_banks-consent-R2",
+            "prior_id": "DFA-demo_banks-consent-R1",
+            "clause_id": "demo_banks-consent",
+            "published": "2025-03-01",
+            "effective": "2025-04-01",
+            "action": "replace",
+            "eligible": true
+          },
+          {
+            "document_id": "DFA-demo_banks-identity-R1",
+            "prior_id": null,
+            "clause_id": "demo_banks-identity",
+            "published": "2024-01-01",
+            "effective": "2024-01-15",
+            "action": "replace",
+            "eligible": false
+          },
+          {
+            "document_id": "DFA-demo_banks-identity-R2",
+            "prior_id": "DFA-demo_banks-identity-R1",
+            "clause_id": "demo_banks-identity",
+            "published": "2025-03-01",
+            "effective": "2025-04-01",
+            "action": "replace",
+            "eligible": true
+          },
+          {
+            "document_id": "DFA-demo_banks-reporting-R1",
+            "prior_id": null,
+            "clause_id": "demo_banks-reporting",
+            "published": "2024-01-01",
+            "effective": "2024-01-15",
+            "action": "replace",
+            "eligible": false
+          },
+          {
+            "document_id": "DFA-demo_banks-reporting-R2",
+            "prior_id": "DFA-demo_banks-reporting-R1",
+            "clause_id": "demo_banks-reporting",
+            "published": "2025-03-01",
+            "effective": "2025-04-01",
+            "action": "replace",
+            "eligible": true
+          },
+          {
+            "document_id": "DFA-demo_banks-retention-R1",
+            "prior_id": null,
+            "clause_id": "demo_banks-retention",
+            "published": "2024-01-01",
+            "effective": "2024-01-15",
+            "action": "replace",
+            "eligible": false
+          },
+          {
+            "document_id": "DFA-demo_banks-retention-R2",
+            "prior_id": "DFA-demo_banks-retention-R1",
+            "clause_id": "demo_banks-retention",
+            "published": "2025-03-01",
+            "effective": "2025-04-01",
+            "action": "replace",
+            "eligible": true
+          },
+          {
+            "document_id": "DFA-demo_banks-review-R1",
+            "prior_id": null,
+            "clause_id": "demo_banks-review",
+            "published": "2024-01-01",
+            "effective": "2024-01-15",
+            "action": "replace",
+            "eligible": false
+          },
+          {
+            "document_id": "DFA-demo_banks-review-R2",
+            "prior_id": "DFA-demo_banks-review-R1",
+            "clause_id": "demo_banks-review",
+            "published": "2025-03-01",
+            "effective": "2025-04-01",
+            "action": "replace",
+            "eligible": true
+          },
+          {
+            "document_id": "DFA-demo_banks-screening-R1",
+            "prior_id": null,
+            "clause_id": "demo_banks-screening",
+            "published": "2024-01-01",
+            "effective": "2024-01-15",
+            "action": "replace",
+            "eligible": false
+          },
+          {
+            "document_id": "DFA-demo_banks-screening-R2",
+            "prior_id": "DFA-demo_banks-screening-R1",
+            "clause_id": "demo_banks-screening",
+            "published": "2025-03-01",
+            "effective": "2025-04-01",
+            "action": "replace",
+            "eligible": true
+          },
+          {
+            "document_id": "DFA-demo_banks-training-R1",
+            "prior_id": null,
+            "clause_id": "demo_banks-training",
+            "published": "2024-01-01",
+            "effective": "2024-01-15",
+            "action": "replace",
+            "eligible": false
+          },
+          {
+            "document_id": "DFA-demo_banks-training-R2",
+            "prior_id": "DFA-demo_banks-training-R1",
+            "clause_id": "demo_banks-training",
+            "published": "2025-03-01",
+            "effective": "2025-04-01",
+            "action": "replace",
+            "eligible": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "verify_citations",
+      "result": {
+        "valid": true,
+        "invalid": [],
+        "warning": "Identifier check only, not factual or legal verification."
+      }
+    }
+  ]
+}

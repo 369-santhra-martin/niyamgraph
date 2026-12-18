@@ -1,0 +1,7 @@
+[
+ {"id":"kyc-2024-11-06","published":"2024-11-06","scope":"regulated entities","kind":"amendment","title":"Amendment to the Master Direction — Know Your Customer (KYC) Direction, 2016","url":"https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=12746"},
+ {"id":"kyc-2025-06-12","published":"2025-06-12","scope":"regulated entities","kind":"amendment","title":"Reserve Bank of India (Know Your Customer (KYC)) (Amendment) Directions, 2025","url":"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12866"},
+ {"id":"kyc-2025-08-14","published":"2025-08-14","scope":"regulated entities","kind":"amendment","title":"Reserve Bank of India (Know Your Customer (KYC)) (2nd Amendment) Directions, 2025","url":"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12893&Mode=0"},
+ {"id":"bank-kyc-2025-11-28","published":"2025-11-28","scope":"commercial banks","kind":"direction","title":"Reserve Bank of India (Commercial Banks – Know Your Customer) Directions, 2025","url":"https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13141"},
+ {"id":"bank-kyc-2025-12-29","published":"2025-12-29","scope":"commercial banks","kind":"amendment","title":"Reserve Bank of India (Commercial Banks – Know Your Customer) Amendment Directions, 2025","url":"https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13242&Mode=0","amends":["bank-kyc-2025-11-28"]}
+]

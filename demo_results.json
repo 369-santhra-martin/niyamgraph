@@ -1,0 +1,19 @@
+{
+  "question": "KYC amendment CKYCR responsibility",
+  "publication_cutoff": "2025-12-31",
+  "status": "evidence_found",
+  "evidence": [
+    {
+      "title": "Reserve Bank of India (Commercial Banks – Know Your Customer) Amendment Directions, 2025",
+      "published": "2025-12-29",
+      "scope": "commercial banks",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13242&Mode=0",
+      "id": "bank-kyc-2025-12-29:740861c488e67078:1",
+      "body": "Research summary, not official text: The December 29, 2025 commercial-bank KYC amendment refers to the November 28, 2025 directions. It adds an explanation to paragraph 65(10) about the responsibility of the entity that most recently uploaded or updated a customer's CKYCR record to verify identity or address, as applicable.",
+      "mode": "source_summary",
+      "paragraph": 1,
+      "sha": "740861c488e67078d271ffb98cebda8e89e51873b8ac05fdabf892d1a95058bd"
+    }
+  ],
+  "warning": "Publication date only, not legal validity. Chunk numbers are extraction order, not official paragraph numbers. Summaries are not primary text. No legal advice or generated conclusion."
+}

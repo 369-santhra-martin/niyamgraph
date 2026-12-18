@@ -1,0 +1,71 @@
+test_bad_quality (test_agent_tools.ToolTests.test_bad_quality) ... ok
+test_cite (test_agent_tools.ToolTests.test_cite) ... ok
+test_date (test_agent_tools.ToolTests.test_date) ... ok
+test_quality (test_agent_tools.ToolTests.test_quality) ... ok
+test_scope (test_agent_tools.ToolTests.test_scope) ... ok
+test_trace (test_agent_tools.ToolTests.test_trace) ... ok
+test_withdrawn (test_agent_tools.ToolTests.test_withdrawn) ... ok
+test_schema_matches (test_cloud_export.ExportTests.test_schema_matches) ... ok
+test_cache (test_embeddings.EmbeddingTests.test_cache) ... ok
+test_historical (test_embeddings.EmbeddingTests.test_historical) ... ok
+test_invalid (test_embeddings.EmbeddingTests.test_invalid) ... ok
+test_withdrawn (test_embeddings.EmbeddingTests.test_withdrawn) ... ok
+test_disabled (test_gemini.GeminiTests.test_disabled) ... ok
+test_mock_request (test_gemini.GeminiTests.test_mock_request) ... ok
+test_bad_json (test_grounded_answer.GroundedTests.test_bad_json) ... ok
+test_extra_text (test_grounded_answer.GroundedTests.test_extra_text) ... ok
+test_missing_model (test_grounded_answer.GroundedTests.test_missing_model) ... ok
+test_mock_model (test_grounded_answer.GroundedTests.test_mock_model) ... ok
+test_offline (test_grounded_answer.GroundedTests.test_offline) ... ok
+test_old_version (test_grounded_answer.GroundedTests.test_old_version) ... ok
+test_scope (test_grounded_answer.GroundedTests.test_scope) ... ok
+test_substring (test_grounded_answer.GroundedTests.test_substring) ... ok
+test_unknown_id (test_grounded_answer.GroundedTests.test_unknown_id) ... ok
+test_withdrawn (test_grounded_answer.GroundedTests.test_withdrawn) ... ok
+test_wrong_value (test_grounded_answer.GroundedTests.test_wrong_value) ... ok
+test_amendment_cutoff (test_niyam.Tests.test_amendment_cutoff) ... ok
+test_invalid_date (test_niyam.Tests.test_invalid_date) ... ok
+test_no_future_docs (test_niyam.Tests.test_no_future_docs) ... ok
+test_scope (test_niyam.Tests.test_scope) ... ok
+test_citations (test_research_agent.ResearchTests.test_citations) ... ok
+test_edges_cutoff (test_research_agent.ResearchTests.test_edges_cutoff) ... ok
+test_future_root (test_research_agent.ResearchTests.test_future_root) ... ok
+test_no_hit_no_model (test_research_agent.ResearchTests.test_no_hit_no_model) ... ok
+test_primary_adapter (test_research_agent.ResearchTests.test_primary_adapter) ... /usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9630cad6c0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9630a70f40>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9630a715d0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9630a716c0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f9630a717b0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_refuses_summary_generation (test_research_agent.ResearchTests.test_refuses_summary_generation) ... ok
+test_cutoff (test_retrieval.RetrievalTests.test_cutoff) ... ok
+test_evidence (test_retrieval.RetrievalTests.test_evidence) ... ok
+test_html (test_retrieval.RetrievalTests.test_html) ... ok
+test_idempotency (test_retrieval.RetrievalTests.test_idempotency) ... ok
+test_scope (test_retrieval.RetrievalTests.test_scope) ... ok
+test_unknown (test_retrieval.RetrievalTests.test_unknown) ... ok
+test_abstention (test_synthetic_regulations.FictionalTests.test_abstention) ... ok
+test_benchmark (test_synthetic_regulations.FictionalTests.test_benchmark) ... ok
+test_count (test_synthetic_regulations.FictionalTests.test_count) ... ok
+test_effective (test_synthetic_regulations.FictionalTests.test_effective) ... ok
+test_knowledge (test_synthetic_regulations.FictionalTests.test_knowledge) ... ok
+test_provenance (test_synthetic_regulations.FictionalTests.test_provenance) ... ok
+test_retrieval (test_synthetic_regulations.FictionalTests.test_retrieval) ... ok
+test_scope (test_synthetic_regulations.FictionalTests.test_scope) ... ok
+test_updated (test_synthetic_regulations.FictionalTests.test_updated) ... ok
+test_withdrawn (test_synthetic_regulations.FictionalTests.test_withdrawn) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 0.103s
+
+OK
