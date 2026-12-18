@@ -1,5 +1,6 @@
 """Single-user loopback API. No network import or model selection via HTTP."""
 
+import fitz
 import json, logging, os, re, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
@@ -8,6 +9,13 @@ from contextlib import closing
 from backend.store import connect, seed, catalog, chain, ENTITIES, day
 from backend.research import configured
 from backend.evaluation import evaluate
+
+
+def page_count(row):
+    if row["format"] != "pdf":
+        return 0
+    with fitz.open(stream=row["original"], filetype="pdf") as pdf:
+        return len(pdf)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -66,6 +74,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(
                     dict(
                         docs=catalog(db),
+                        text={
+                            row[0]: row[1]
+                            for row in db.execute(
+                                "select id, group_concat(body,' ') from chunks join history using(id,known) where recorded_until is null group by id"
+                            )
+                        },
                         entities=ENTITIES,
                         live=os.getenv("NIYAM_LIVE") == "1",
                         chunks=db.execute("select count(*) from chunks").fetchone()[0],
@@ -73,7 +87,7 @@ class Handler(BaseHTTPRequestHandler):
                 )
             if path == "/api/evaluate":
                 return self.reply(evaluate(db))
-            if path in ["/api/source", "/api/file"]:
+            if path in ["/api/source", "/api/file", "/api/preview"]:
                 params = parse_qs(u.query)
                 key = params["id"][0]
                 known = day(params["known"][0])
@@ -83,6 +97,23 @@ class Handler(BaseHTTPRequestHandler):
                 ).fetchone()
                 if not row:
                     return self.reply({}, 404)
+                if path.endswith("preview"):
+                    if row["format"] == "pdf":
+                        with fitz.open(stream=row["original"], filetype="pdf") as pdf:
+                            page = pdf[int(params.get("page", ["0"])[0])]
+                            scale = min(
+                                2, 1400 / max(page.rect.width, page.rect.height)
+                            )
+                            return self.reply(
+                                page.get_pixmap(
+                                    matrix=fitz.Matrix(scale, scale)
+                                ).tobytes("png"),
+                                200,
+                                "image/png",
+                            )
+                    return self.reply(
+                        dict(raw=row["original"].decode("utf8", "replace"))
+                    )
                 if path.endswith("file"):
                     return self.reply(
                         row["original"],
@@ -92,6 +123,7 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 return self.reply(
                     dict(
+                        pages=page_count(row),
                         parts=[
                             dict(c)
                             for c in db.execute(
