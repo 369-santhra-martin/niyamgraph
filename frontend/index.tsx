@@ -1,3 +1,4 @@
+import { Lineage } from "./Lineage";
 import React, { useState as state, useEffect as effect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -41,6 +42,8 @@ type Doc = {
   published: string;
   entity: string;
   source: string;
+  provision?: string;
+  recorded?: string;
   para?: string;
   body?: string;
   family: string;
@@ -125,13 +128,46 @@ function Source({ doc, para, close }) {
     [raw, setRaw] = state(""),
     [sheet, seek] = state(0);
   effect(() => {
+    const before = document.activeElement as HTMLElement;
+    const drawer = document.querySelector(".drawer") as HTMLElement;
+    drawer.querySelector("button").focus();
+    const key = (e) => {
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        const controls = Array.from(
+          drawer.querySelectorAll<HTMLElement>("button:not(:disabled),a"),
+        );
+        const first = controls[0],
+          last = controls.at(-1);
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("keydown", key);
+      before?.focus();
+    };
+  }, []);
+  effect(() => {
     api("source" + addr(doc))
       .then(set)
       .catch(() => set({ error: true }));
   }, [doc]);
   return (
     <div className="veil" onClick={close}>
-      <section className="drawer" onClick={(e) => e.stopPropagation()}>
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label="Source document"
+        className="drawer"
+        onClick={(e) => e.stopPropagation()}
+      >
         <header>
           <b>Source document</b>
           <button aria-label="Close" onClick={close}>
@@ -141,7 +177,9 @@ function Source({ doc, para, close }) {
         <small>
           {doc.source === "fictional"
             ? "Fictional · Demo Financial Authority"
-            : "RBI archive · Review required"}
+            : doc.source === "manual"
+              ? "Manual import · Unverified"
+              : "RBI archive · Review required"}
         </small>
         <h2>{doc.title}</h2>
         <p>
@@ -152,7 +190,7 @@ function Source({ doc, para, close }) {
           <br />
           Effective {date(doc.effective)}
           <br />
-          Known since {date(doc.known)}
+          Known since {date(doc.known)} {doc.recorded?.slice(11)}
         </p>
         {parts?.error
           ? "Source unavailable"
@@ -203,7 +241,7 @@ function Source({ doc, para, close }) {
           <Download />
           Original {doc.format.toUpperCase()}
         </a>
-        {doc.source !== "fictional" && (
+        {doc.source.startsWith("https://") && (
           <p>
             <a href={doc.source}>Open RBI source</a>
           </p>
@@ -318,19 +356,40 @@ function App() {
     [right, R] = state(""),
     [report, reportSet] = state<any>(),
     [note, notice] = state(""),
-    [advanced, expand] = state(false);
+    [advanced, expand] = state(false),
+    [clock, time] = state("23:59"),
+    [suite, switchSuite] = state("challenge"),
+    [batch, more] = state(12);
+  const metrics = suite === "challenge" ? report?.challenge : report;
   const docs: Doc[] = catalog.docs,
     latest = turns.at(-1),
     hits: Doc[] = latest?.hits || [],
     hit = hits[0],
-    versions = docs.filter((d) => d.family === family),
-    related = docs.filter(
-      (d) =>
-        d.family === hit?.family &&
-        d.known <= latest.known &&
-        d.published <= latest.asof &&
-        d.effective <= latest.asof,
-    ),
+    versions = docs
+      .filter((d) => d.family === family)
+      .sort(
+        (a, b) =>
+          b.effective.localeCompare(a.effective) || b.id.localeCompare(a.id),
+      ),
+    related = docs
+      .filter(
+        (d) =>
+          d.family === hit?.family &&
+          d.known <= latest.known &&
+          (hit.provision
+            ? catalog.events.some(
+                (e) =>
+                  e.id === d.id &&
+                  e.provision === hit.provision &&
+                  e.recorded <= latest.known + "T" + (latest.clock || "23:59"),
+              )
+            : d.published <= latest.asof) &&
+          d.effective <= latest.asof,
+      )
+      .sort(
+        (a, b) =>
+          b.effective.localeCompare(a.effective) || b.id.localeCompare(a.id),
+      ),
     a = versions.find((d) => d.id === left) || versions[1] || versions[0],
     b = versions.find((d) => d.id === right) || versions[0];
   const open = (doc, para = "") => show({ doc, para });
@@ -354,6 +413,7 @@ function App() {
     setDay(v.asof);
     setEntity(v.entity);
     setKnown(v.known);
+    time(v.clock || "23:59");
     input("");
     go(0);
   }
@@ -367,6 +427,7 @@ function App() {
         asof,
         known,
         entity,
+        clock,
         previous: latest?.context || "",
       };
       const r = await api("ask", args);
@@ -375,7 +436,7 @@ function App() {
         {
           ...args,
           ...r,
-          context: r.hits[0]?.title || latest?.context || question,
+          context: r.context || question,
           key: Date.now(),
         },
       ].slice(-15);
@@ -424,7 +485,12 @@ function App() {
       {catalog.entities.map((x) => (
         <option key={x}>{x}</option>
       ))}
-      {all && <option>RBI archive</option>}
+      {all && (
+        <>
+          <option>RBI archive</option>
+          <option>Manual archive</option>
+        </>
+      )}
     </select>
   );
   const [searches, remember] = state<string[]>(read("searches"));
@@ -446,7 +512,7 @@ function App() {
   return (
     <div className={menu ? "layout" : "layout hidden"}>
       {menu && (
-        <aside>
+        <aside inert={!!src}>
           <div className="brand">
             <Mark />
             NiyamGraph
@@ -506,7 +572,7 @@ function App() {
           </div>
         </aside>
       )}
-      <main>
+      <main inert={!!src}>
         <header className="bar">
           <button aria-label="Toggle navigation" onClick={() => toggle(!menu)}>
             <PanelLeft />
@@ -554,16 +620,27 @@ function App() {
                     onChange={(e) => setDay(e.target.value)}
                   />
                 </label>
-                <button onClick={() => expand(!advanced)}>
+                <button
+                  aria-expanded={advanced}
+                  onClick={() => expand(!advanced)}
+                >
                   Knowledge date <ChevronDown />
                 </button>
                 {advanced && (
-                  <input
-                    aria-label="Known by"
-                    type="date"
-                    value={known}
-                    onChange={(e) => setKnown(e.target.value)}
-                  />
+                  <>
+                    <input
+                      type="time"
+                      aria-label="Known time"
+                      value={clock}
+                      onChange={(e) => time(e.target.value)}
+                    />
+                    <input
+                      aria-label="Known by"
+                      type="date"
+                      value={known}
+                      onChange={(e) => setKnown(e.target.value)}
+                    />
+                  </>
                 )}
               </div>
               {!latest && !busy && (
@@ -577,6 +654,8 @@ function App() {
                     "Record retention",
                     "Incident reporting",
                     "Customer due diligence",
+                    "Settlement logs",
+                    "Instant transfers and record retention",
                   ].map((x) => (
                     <button className="btn" key={x} onClick={() => ask(x)}>
                       {x}
@@ -591,7 +670,7 @@ function App() {
                   <div className="meta">
                     <Clock3 />
                     {date(t.asof)} <i /> {t.entity} <i /> Known by{" "}
-                    {date(t.known)}
+                    {date(t.known)} {t.clock}
                   </div>
                   <div className="answer">
                     <div className="row">
@@ -607,17 +686,33 @@ function App() {
                       )}
                     </div>
                     {!t.verified ? (
-                      <p>
-                        Insufficient applicable evidence. Try a specific topic,
-                        entity or date from Documents.
-                      </p>
+                      <div role="status">
+                        <p>
+                          {t.reason || "Insufficient applicable evidence"}.
+                          Check the topic, entity and dates.
+                        </p>
+                        {t.conflicts?.map((d) => (
+                          <button
+                            key={d.id}
+                            className="source"
+                            onClick={() => open(d, d.para)}
+                          >
+                            <Scale />
+                            {d.id} § {d.para} · {d.body}
+                            <ArrowUpRight />
+                          </button>
+                        ))}
+                      </div>
                     ) : (
                       <>
                         {t.hits.map((d, i) => (
                           <React.Fragment key={i}>
-                            {t.compare && i % (t.hits.length / 2) === 0 && (
-                              <h3>{date(i ? t.compare : t.asof)}</h3>
-                            )}
+                            {t.compare &&
+                              (!i ||
+                                d.answer_date !==
+                                  t.hits[i - 1].answer_date) && (
+                                <h3>{date(d.answer_date || t.asof)}</h3>
+                              )}
                             <p>
                               {d.body
                                 .split(/(\d+ \w+)/)
@@ -644,15 +739,14 @@ function App() {
                             className="source"
                             onClick={() => open(d, d.para)}
                           >
-                            <span className="file">
-                              <FileText />
-                            </span>
+                            <span className="file">{i + 1}</span>
                             <div>
                               <b>
                                 {d.title} · § {d.para}
                               </b>
                               <div className="sub">
-                                {d.id} · Effective {date(d.effective)}
+                                {d.id} · Effective {date(d.effective)}{" "}
+                                {d.recorded && " · " + d.action}
                               </div>
                             </div>
                             <ArrowUpRight />
@@ -708,19 +802,34 @@ function App() {
                   <button
                     key={d.id}
                     className={"timeline " + (d.id === hit.id ? "current" : "")}
-                    onClick={() => open(d)}
+                    onClick={() =>
+                      open(
+                        d,
+                        catalog.events.find(
+                          (e) => e.id === d.id && e.provision === hit.provision,
+                        )?.para,
+                      )
+                    }
                   >
                     <b>
                       {date(d.effective)}{" "}
                       {d.id === hit.id && <em>Applicable</em>}
                     </b>
                     <span>
-                      {d.action} · {d.id}
+                      {d.action} · {d.id}{" "}
+                      {catalog.events
+                        .find((e) => e.id === d.id)
+                        ?.recorded.slice(11)}
                     </span>
                   </button>
                 ))}
-                {hit.prior && (
-                  <button className="btn compare" onClick={() => jump(hit, 3)}>
+                {related.length > 1 && (
+                  <button
+                    className="btn compare"
+                    onClick={() =>
+                      jump({ ...hit, prior: related[1]?.id || hit.prior }, 3)
+                    }
+                  >
                     <Columns2 />
                     Compare versions
                   </button>
@@ -809,7 +918,7 @@ function App() {
               </>
             )}
             {[1, 7].includes(page) &&
-              (page === 7 ? docs : results).map((d) => (
+              (page === 7 ? docs : results).slice(0, batch).map((d) => (
                 <button className="source" key={d.id} onClick={() => open(d)}>
                   <FileText />
                   <div>
@@ -822,6 +931,12 @@ function App() {
                   {page === 7 ? "Indexed" : <ChevronRight />}
                 </button>
               ))}
+            {[1, 7].includes(page) &&
+              (page === 7 ? docs : results).length > batch && (
+                <button className="btn more" onClick={() => more(batch + 24)}>
+                  Show more documents
+                </button>
+              )}
             {[2, 3].includes(page) && a && (
               <>
                 <select
@@ -842,7 +957,13 @@ function App() {
                     ))}
                 </select>
                 {page === 2 ? (
-                  <Graph versions={versions} open={open} big />
+                  <Lineage
+                    key={family}
+                    catalog={catalog}
+                    versions={versions}
+                    open={open}
+                    date={date}
+                  />
                 ) : (
                   <>
                     <div className="diff">
@@ -855,7 +976,7 @@ function App() {
                         >
                           {versions.map((v) => (
                             <option key={v.id} value={v.id}>
-                              {date(v.effective)} · {v.action}
+                              {v.id} · {date(v.effective)} · {v.action}
                             </option>
                           ))}
                         </select>
@@ -875,7 +996,13 @@ function App() {
                     onClick={() => resume(t)}
                   >
                     <MessagesSquare />
-                    {t.at(-1).q} · {t.length} turns
+                    <div>
+                      {t.at(-1).q}
+                      <div className="sub">
+                        {t.at(-1).entity} · {date(t.at(-1).asof)} · {t.length}{" "}
+                        {t.length === 1 ? "turn" : "turns"}
+                      </div>
+                    </div>
                     <ChevronRight />
                   </button>
                 ))
@@ -883,23 +1010,46 @@ function App() {
             {((page === 4 && !history.length) ||
               (page === 5 && !saved.length)) && <p>No sessions here yet.</p>}
             {page === 6 &&
-              (report ? (
+              (metrics ? (
                 <>
                   <p>
-                    Offline evaluation · {report.cases.length} curated questions
-                    · First result per question
+                    Offline evaluation · {metrics.cases.length} cases ·{" "}
+                    {suite === "challenge"
+                      ? "First result per document"
+                      : "First result per question"}
                   </p>
+                  <div className="tabs">
+                    {["challenge", "regression"].map((x) => (
+                      <button
+                        aria-pressed={suite === x}
+                        key={x}
+                        onClick={() => switchSuite(x)}
+                      >
+                        {x === "challenge" ? "Challenge set" : "Regression set"}
+                      </button>
+                    ))}
+                  </div>
                   <div className="metrics">
-                    {Object.entries(report.metrics).map(([k, v]) => (
+                    {Object.entries(metrics.metrics).map(([k, v]) => (
                       <div className="paper" key={k}>
                         {k}
                         <h2>{String(v)}</h2>
                       </div>
                     ))}
                   </div>
-                  {report.cases.map((c) => (
-                    <p key={c.q + c.day}>
-                      {c.passed ? "✓" : "Failed"} · {c.day} · {c.q}
+                  {metrics.cases.map((c, i) => (
+                    <p className="result" key={i}>
+                      <em className={c.passed ? "" : "miss"}>
+                        {c.passed ? "Pass" : "Miss"}
+                      </em>{" "}
+                      {c.day} · {c.q}{" "}
+                      {c.category && (
+                        <span className="sub">
+                          {c.category} · Expected{" "}
+                          {c.expected.join(", ") || "abstention"} · Observed{" "}
+                          {c.observed.join(", ") || "abstention"}
+                        </span>
+                      )}
                     </p>
                   ))}
                 </>
