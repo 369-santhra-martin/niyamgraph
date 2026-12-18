@@ -104,6 +104,16 @@ export function Lineage({ catalog, versions, open, date }) {
         .toLowerCase()
         .includes(term.toLowerCase()),
   );
+  const selected =
+    visible.find((n) => n.p.id + n.p.para === focus) ||
+    visible.find((n) => n.edges.some((e) => e[0] === "Conflicts with")) ||
+    visible[0];
+  const edges =
+    selected?.edges.filter(
+      (e) => kind === "All relationships" || kind === e[0],
+    ) || [];
+  const anchor = selected?.p;
+  const [hover, point] = useState(-1);
   return (
     <section className="lineage">
       <div className="filters">
@@ -156,81 +166,154 @@ export function Lineage({ catalog, versions, open, date }) {
           </button>
         </div>
       </div>
-      <div className="key">
-        <span>{visible.length} provisions</span>
-        <span>Historical links at issue</span>
-        <span>Focus a node to trace its connections</span>
-      </div>
-      <div
-        className="canvas"
-        tabIndex={0}
-        role="region"
-        aria-label="Provision lineage"
-        style={{ fontSize: zoom * 0.14 + "px" }}
-      >
-        {!visible.length && <p>No provisions match these filters.</p>}
-        {visible.map(({ p, edges }) => {
-          const id = p.id + p.para;
-          return (
-            <div
-              key={id}
-              className={
-                "branch " +
-                (focus === id ||
-                edges.some((e) => e[1].id + e[1].para === focus)
-                  ? "lit"
-                  : "")
-              }
-            >
+      <div className="atlas">
+        <div className="nodeList">
+          <div className="listHead">
+            <GitBranch /> Provisions <b>{visible.length}</b>
+          </div>
+          <div className="choices" aria-label="Choose a provision" role="group">
+            {visible.map(({ p, edges }, i) => (
               <button
-                className="docnode"
-                onClick={() => open(p, p.para)}
-                onFocus={() => highlight(id)}
-                onMouseEnter={() => highlight(id)}
+                key={p.id + p.para}
+                aria-pressed={anchor === p}
+                onClick={() => highlight(p.id + p.para)}
+                onKeyDown={(e) => {
+                  if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+                    e.preventDefault();
+                    const j =
+                      (i + (e.key === "ArrowDown" ? 1 : -1) + visible.length) %
+                      visible.length;
+                    const x = visible[j].p;
+                    highlight(x.id + x.para);
+                    (
+                      e.currentTarget.parentElement.children[j] as HTMLElement
+                    ).focus();
+                  }
+                }}
               >
-                <small>
-                  <FileText /> {p.id} · § {p.para}
-                </small>
-                <b>
-                  {p.action} · {date(p.effective)}
-                </b>
-                <span>{p.body}</span>
-                <span className="sub">
-                  Known {date(p.known)} {p.recorded?.slice(11)}
+                <span>
+                  {p.id} · § {p.para}
                 </span>
+                <small>
+                  {p.action} · {date(p.effective)}
+                </small>
+                <b>{edges.length}</b>
               </button>
-              <div className="edges">
-                {edges
-                  .filter((e) => kind === "All relationships" || e[0] === kind)
-                  .map(([label, x]) => (
-                    <div
-                      key={label + x.id + x.para}
-                      className={
-                        "edge " +
-                        (label.startsWith("Conflict") ? "warning" : "")
-                      }
-                    >
-                      <span>{label}</span>
-                      <button
-                        onFocus={() => highlight(x.id + x.para)}
-                        onMouseEnter={() => highlight(x.id + x.para)}
-                        onClick={() => open(x, x.para)}
-                      >
-                        {x.id} · § {x.para}
-                        <ArrowUpRight />
-                      </button>
-                    </div>
-                  ))}
-                {!edges.length && (
-                  <span className="muted">
-                    <GitBranch /> Original provision
+            ))}
+          </div>
+        </div>
+        {!anchor ? (
+          <p role="status">No provisions match these filters.</p>
+        ) : (
+          <div className="graphPanel">
+            <div className="maphead">
+              <span>Relationship explorer</span>
+              <span aria-live="polite">
+                {anchor.id} · § {anchor.para} · {edges.length} links
+              </span>
+            </div>
+            <div
+              className="viewport"
+              tabIndex={0}
+              role="region"
+              aria-label="Provision lineage"
+            >
+              <div
+                className="network"
+                style={{
+                  fontSize: zoom * 0.14 + "px",
+                  height: Math.max(30, edges.length * 7.4) + "em",
+                }}
+              >
+                <svg
+                  className="routes"
+                  viewBox="0 0 1000 600"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  {edges.map(([label], i) => {
+                    const y = (600 * (i + 0.5)) / edges.length;
+                    return (
+                      <path
+                        key={i}
+                        className={hover === i ? "traced" : ""}
+                        d={`M 337 300 C 426 300 414 ${y} 487 ${y} H 650`}
+                        fill="none"
+                        stroke={
+                          label.startsWith("Conflict")
+                            ? "#f6a68b"
+                            : label.includes("Depend")
+                              ? "#8dd7c4"
+                              : "#e8b76d"
+                        }
+                        strokeWidth="1.7"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    );
+                  })}
+                </svg>
+                <button
+                  className="docnode hub"
+                  onClick={() => open(anchor, anchor.para)}
+                >
+                  <small>
+                    <FileText /> {anchor.id} · § {anchor.para}
+                  </small>
+                  <b>{anchor.title}</b>
+                  <span>{anchor.body}</span>
+                  <span className="hubLink">
+                    Open paragraph <ArrowUpRight />
                   </span>
+                </button>
+                {edges.map(([label, x], i) => (
+                  <div
+                    key={label + x.id + x.para}
+                    style={{ top: (100 * (i + 0.5)) / edges.length + "%" }}
+                    className={
+                      "satellite " +
+                      (label.startsWith("Conflict") ? "warning" : "")
+                    }
+                    onMouseEnter={() => point(i)}
+                    onMouseLeave={() => point(-1)}
+                  >
+                    <span>{label}</span>
+                    <button
+                      onFocus={() => point(i)}
+                      onBlur={() => point(-1)}
+                      onClick={() => open(x, x.para)}
+                    >
+                      <b>
+                        {x.id} · § {x.para}
+                      </b>
+                      <small>
+                        {date(x.effective)} · {x.action}
+                      </small>
+                      <ArrowUpRight />
+                    </button>
+                  </div>
+                ))}
+                {!edges.length && (
+                  <p className="origin">
+                    Original provision
+                    <br />
+                    No earlier links in this view.
+                  </p>
                 )}
               </div>
             </div>
-          );
-        })}
+            <div className="mapfoot">
+              <span>Effective {date(anchor.effective)}</span>
+              <span>
+                Known {date(anchor.known)} {anchor.recorded?.slice(11)}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
+      <p className="muted">
+        Links describe the historical instruments. Use ↑ and ↓ to trace
+        versions, then open a node for its exact source.
+      </p>
     </section>
   );
 }

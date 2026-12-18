@@ -1,3 +1,4 @@
+import { Diff, Sessions } from "./Review";
 import { Lineage } from "./Lineage";
 import React, { useState as state, useEffect as effect } from "react";
 import { createRoot } from "react-dom/client";
@@ -258,50 +259,6 @@ function Source({ doc, para, close }) {
     </div>
   );
 }
-function Diff({ a, b, open }) {
-  const [rows, set] = state<any>(null);
-  effect(() => {
-    let ok = true;
-    set(null);
-    Promise.all([a, b].map((d) => api("source" + addr(d))))
-      .then((r) => ok && set(r))
-      .catch(() => ok && set([]));
-    return () => {
-      ok = false;
-    };
-  }, [a, b]);
-  if (!rows?.length)
-    return <p>{rows ? "Comparison unavailable" : "Loading versions…"}</p>;
-  return (
-    <div className="diff">
-      {[a, b].map((d, i) => (
-        <section className="paper" key={i}>
-          <small>{d.id}</small>
-          <h3>{date(d.effective)}</h3>
-          {rows[i].parts.map((p) => {
-            const other =
-              rows[1 - i].parts
-                .find((x) => x.para === p.para)
-                ?.body.split(" ") || [];
-            return (
-              <p key={p.para}>
-                § {p.para}{" "}
-                {p.body
-                  .split(" ")
-                  .map((w, j) =>
-                    other[j] === w ? w + " " : <mark key={j}>{w} </mark>,
-                  )}
-              </p>
-            );
-          })}
-          <button onClick={() => open(d)}>
-            View document <ArrowUpRight />
-          </button>
-        </section>
-      ))}
-    </div>
-  );
-}
 function Graph({ versions, open, big = false }) {
   const [x, y, ...rest] = versions;
   if (!x) return null;
@@ -358,9 +315,9 @@ function App() {
     [note, notice] = state(""),
     [advanced, expand] = state(false),
     [clock, time] = state("23:59"),
-    [suite, switchSuite] = state("challenge"),
+    [suite, switchSuite] = state("adversarial"),
     [batch, more] = state(12);
-  const metrics = suite === "challenge" ? report?.challenge : report;
+  const metrics = suite === "regression" ? report : report?.[suite];
   const docs: Doc[] = catalog.docs,
     latest = turns.at(-1),
     hits: Doc[] = latest?.hits || [],
@@ -539,7 +496,10 @@ function App() {
                 )}
                 <button
                   className={page === i ? "active" : ""}
-                  onClick={() => go(i)}
+                  onClick={() => {
+                    if (i === 2) choose("DFA-PAY");
+                    go(i);
+                  }}
                 >
                   <Icon />
                   {label}
@@ -982,52 +942,57 @@ function App() {
                         </select>
                       ))}
                     </div>
-                    <Diff a={a} b={b} open={open} />
+                    <Diff
+                      catalog={catalog}
+                      date={date}
+                      a={a}
+                      b={b}
+                      open={open}
+                    />
                   </>
                 )}
               </>
             )}
-            {[4, 5].includes(page) &&
-              (page === 4 ? history : saved)
-                .map((t) => (
-                  <button
-                    key={t.at(-1).key}
-                    className="source"
-                    onClick={() => resume(t)}
-                  >
-                    <MessagesSquare />
-                    <div>
-                      {t.at(-1).q}
-                      <div className="sub">
-                        {t.at(-1).entity} · {date(t.at(-1).asof)} · {t.length}{" "}
-                        {t.length === 1 ? "turn" : "turns"}
-                      </div>
-                    </div>
-                    <ChevronRight />
-                  </button>
-                ))
-                .concat([])}
-            {((page === 4 && !history.length) ||
-              (page === 5 && !saved.length)) && <p>No sessions here yet.</p>}
+            {[4, 5].includes(page) && (
+              <Sessions
+                key={page}
+                items={page === 4 ? history : saved}
+                resume={resume}
+                saved={saved}
+                save={save}
+                date={date}
+              />
+            )}
             {page === 6 &&
               (metrics ? (
                 <>
                   <p>
                     Offline evaluation · {metrics.cases.length} cases ·{" "}
-                    {suite === "challenge"
+                    {suite !== "regression"
                       ? "First result per document"
                       : "First result per question"}
                   </p>
                   <div className="tabs">
-                    {["challenge", "regression"].map((x) => (
+                    {["adversarial", "challenge", "regression"].map((x) => (
                       <button
                         aria-pressed={suite === x}
                         key={x}
                         onClick={() => switchSuite(x)}
                       >
-                        {x === "challenge" ? "Challenge set" : "Regression set"}
+                        {x === "adversarial"
+                          ? "Fresh adversarial cases"
+                          : x === "challenge"
+                            ? "30-case regression"
+                            : "Regression set"}
                       </button>
                     ))}
+                  </div>
+                  <div className="provenance">
+                    <ShieldCheck />
+                    {suite === "adversarial"
+                      ? "16 separately authored unit and amount checks, first run after the numerical fix. Replays use these same prompts."
+                      : "Previously exercised examples. These scores measure regression coverage."}{" "}
+                    No external audit.
                   </div>
                   <div className="metrics">
                     {Object.entries(metrics.metrics).map(([k, v]) => (
