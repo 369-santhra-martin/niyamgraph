@@ -6,6 +6,7 @@ from embeddings import Cache
 from gemini import generate
 from backend.provisions import lookup, cutoff, active
 from backend.neural import encoder
+from backend.quantities import parse as quantities, supported
 
 ALIASES = {
     "kyc": "identity",
@@ -130,7 +131,19 @@ def research(s):
         return
     # Resolve each requested topic against the same clocks. Fail closed on partial coverage.
     pieces = re.split(r"\s+(?:and|also|plus|&)\s+|[;?]\s*", s["query"], flags=re.I)
-    pieces = [p for p in pieces if terms(p)]
+    pieces = [
+        p
+        for p in pieces
+        if terms(p) or re.search(r"\d", re.sub(r"\d{4}-\d{2}-\d{2}", "", p))
+    ]
+    try:
+        claims, _ = quantities(s["query"])
+        if claims and s.get("compare"):
+            s["reason"] = "Compare dates without a numerical premise"
+            return
+    except ValueError:
+        s["reason"] = "Missing or unsupported measurement unit"
+        return
     if (
         not pieces
         or len(pieces) > 4
@@ -160,18 +173,9 @@ def research(s):
                 prior = [other.get((r["family"], r["para"])) for r in sub["hits"]]
                 sub["hits"] = sub["hits"] + prior if all(prior) else []
         # A numerical premise must match the primary claim, never a neighbouring dependency.
-        clean = re.sub(r"\d{4}-\d{2}-\d{2}", "", piece)
-        for number, unit in re.findall(
-            r"\b(\d+(?:\.\d+)?)\s*(hours?|days?|months?|years?|weeks?|percent|%)?",
-            clean,
-            re.I,
-        ):
-            phrase = (number + " " + unit.lower().replace("%", "percent")).strip()
-            if not sub["hits"] or not re.search(
-                r"\b" + re.escape(phrase) + r"\b", sub["hits"][0]["body"]
-            ):
-                s["reason"] = "The numerical premise lacks support"
-                return
+        if sub["hits"] and not supported(piece, sub["hits"][0]["body"]):
+            s["reason"] = "The numerical premise lacks support"
+            return
         if sub["hits"] and any(DANGER.search(r["body"]) for r in sub["hits"]):
             s["reason"] = "Untrusted instructions detected"
             return
@@ -184,7 +188,7 @@ def research(s):
 
 
 def rank_topic(s):
-    q = s["query"]
+    _, q = quantities(s["query"])
     keys = terms(q)
     if s["blocked"] or not keys or not s["rows"][0]:
         return
@@ -234,11 +238,6 @@ def rank_topic(s):
     for title, *_ in TOPICS:
         if terms(title) <= keys and not top["title"].startswith(title):
             return
-    if any(
-        v not in re.findall(r"\d+", top["body"])
-        for v in re.findall(r"\b\d+\b", re.sub(r"\d{4}-\d\d-\d\d", "", q))
-    ):
-        return
     if (
         len(ranked) > 1
         and ranked[1][0] == ranked[0][0]
