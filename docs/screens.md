@@ -10,3 +10,5 @@ Chromium at 1440 × 960 and 390 × 844. Run `python tests/browser.py` with the o
 | [![Evaluation](evaluation.png)](evaluation.png) | [![Ingestion](ingestion.png)](ingestion.png) |
 
 [Highlighted source and PDF preview](source.png) · [Mobile research](mobile.png) · [Mobile graph](mobile-graph.png)
+
+[Partial amendments and highlighted withdrawal](withdrawal.png) · [Numerical evaluation](evaluation.png) · [Relationship explorer](graph.png)
