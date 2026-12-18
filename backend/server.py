@@ -1,0 +1,134 @@
+"""Single-user loopback API. No network import or model selection via HTTP."""
+
+import json, logging, os, re, mimetypes
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit, parse_qs
+from pathlib import Path
+from contextlib import closing
+from backend.store import connect, seed, catalog, chain, ENTITIES, day
+from backend.research import configured
+from backend.evaluation import evaluate
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def reply(self, data, status=200, mime="application/json", attachment=None):
+        if not isinstance(data, bytes):
+            data = json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'",
+        )
+        self.send_header("Cache-Control", "no-store")
+        if attachment:
+            self.send_header(
+                "Content-Disposition", 'attachment; filename="' + attachment + '"'
+            )
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+        logging.info(
+            json.dumps(dict(route=self.path.split("?")[0][:80], status=status))
+        )
+
+    def handle_api(self):
+        u = urlsplit(self.path)
+        path = u.path
+        if self.headers.get("Host", "").split(":")[0] not in ["127.0.0.1", "localhost"]:
+            return self.reply({}, 403)
+        with closing(connect()) as db:
+            if self.command == "POST":
+                n = int(self.headers.get("Content-Length", 0))
+                if (
+                    n < 1
+                    or n > 8192
+                    or self.headers.get("Content-Type") != "application/json"
+                    or self.headers.get("Sec-Fetch-Site", "same-origin")
+                    != "same-origin"
+                ):
+                    raise ValueError()
+                data = json.loads(self.rfile.read(n))
+                if path == "/api/seed":
+                    return self.reply(dict(added=seed(db)))
+                if (
+                    path != "/api/ask"
+                    or not isinstance(data, dict)
+                    or set(data) - set("q asof known entity previous compare".split())
+                ):
+                    raise ValueError()
+                return self.reply(configured(db, **data))
+            if path == "/api/catalog":
+                return self.reply(
+                    dict(
+                        docs=catalog(db),
+                        entities=ENTITIES,
+                        live=os.getenv("NIYAM_LIVE") == "1",
+                        chunks=db.execute("select count(*) from chunks").fetchone()[0],
+                    )
+                )
+            if path == "/api/evaluate":
+                return self.reply(evaluate(db))
+            if path in ["/api/source", "/api/file"]:
+                params = parse_qs(u.query)
+                key = params["id"][0]
+                known = day(params["known"][0])
+                row = db.execute(
+                    "select * from docs join archive using(hash) where id=? and known=?",
+                    (key, known),
+                ).fetchone()
+                if not row:
+                    return self.reply({}, 404)
+                if path.endswith("file"):
+                    return self.reply(
+                        row["original"],
+                        200,
+                        "application/octet-stream",
+                        key + "." + row["format"],
+                    )
+                return self.reply(
+                    dict(
+                        parts=[
+                            dict(c)
+                            for c in db.execute(
+                                "select * from chunks where id=? and known=? order by rowid",
+                                (key, known),
+                            )
+                        ],
+                        chain=chain(db, key),
+                    )
+                )
+        name = "index.html" if path == "/" else path[1:]
+        file = Path("frontend/dist") / name
+        if (
+            not re.fullmatch("[a-zA-Z0-9_-]+[.](js|css|html|woff2)", name)
+            or not file.is_file()
+        ):
+            return self.reply({}, 404)
+        self.reply(file.read_bytes(), 200, mimetypes.guess_type(name)[0])
+
+    def do_GET(self):
+        try:
+            self.handle_api()
+        except (TypeError, KeyError, ValueError):
+            self.reply(dict(error="Check question, entity and date fields."), 400)
+        except Exception as err:
+            logging.error(json.dumps(dict(error=type(err).__name__)))
+            self.reply(
+                dict(error="Service unavailable. Check server configuration."), 503
+            )
+
+    do_POST = do_GET
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    with closing(connect()) as db:
+        seed(db)
+    ThreadingHTTPServer(
+        (os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8002"))), Handler
+    ).serve_forever()
