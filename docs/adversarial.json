@@ -1,0 +1,200 @@
+{
+  "cases": [
+    {
+      "category": "duration",
+      "q": "Are instant transfers due in 12 sec?",
+      "day": "2024-05-10",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "duration",
+      "q": "Is the instant transfer deadline 12 mins?",
+      "day": "2024-05-10",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "duration",
+      "q": "Instant transfer deadline of 43,200 seconds?",
+      "day": "2024-05-10",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [
+        "PAY-1#3.1"
+      ],
+      "observed": [
+        "PAY-1#3.1"
+      ],
+      "passed": true
+    },
+    {
+      "category": "duration",
+      "q": "Reconcile the transfer ledger every 0.5 days",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [
+        "REC-2#2.1"
+      ],
+      "observed": [
+        "REC-2#2.1"
+      ],
+      "passed": true
+    },
+    {
+      "category": "duration",
+      "q": "Instant transfers in 180 min",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [
+        "PAY-5#3.1"
+      ],
+      "observed": [
+        "PAY-5#3.1"
+      ],
+      "passed": true
+    },
+    {
+      "category": "duration",
+      "q": "Instant transfers within 3 fortnight",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "calendar",
+      "q": "Settlement logs for 730 days",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "calendar",
+      "q": "Settlement logs for 2 yrs",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [
+        "PAY-7#5.4",
+        "REC-2#2.1"
+      ],
+      "observed": [
+        "PAY-7#5.4",
+        "REC-2#2.1"
+      ],
+      "passed": true
+    },
+    {
+      "category": "currency",
+      "q": "Instant transfer deadline INR 3",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "currency",
+      "q": "Retain transaction records for $8",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "ratio",
+      "q": "Is the minimum capital ratio 8 bps?",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "ratio",
+      "q": "Is the minimum capital ratio 800 bps?",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [
+        "107-V4#4.1"
+      ],
+      "observed": [
+        "107-V4#4.1"
+      ],
+      "passed": true
+    },
+    {
+      "category": "premise",
+      "q": "Does record retention require 8 seconds?",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "premise",
+      "q": "Incident reporting within 12 minutes",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "category": "premise",
+      "q": "Incident reporting within 720 minutes",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [
+        "103-V4#4.1"
+      ],
+      "observed": [
+        "103-V4#4.1"
+      ],
+      "passed": true
+    },
+    {
+      "category": "premise",
+      "q": "Settlement logs 24",
+      "day": "2025-06-01",
+      "known": "2025-12-31",
+      "clock": "23:59",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    }
+  ],
+  "metrics": {
+    "Precision \u00b7 first per document": "100.0%",
+    "Recall \u00b7 first per document": "100.0%",
+    "Exact citation text": "100.0%",
+    "Temporal cases": "N/A",
+    "Required abstentions": "100.0%",
+    "Passed": "16 / 16",
+    "Median latency": "1.11 ms",
+    "Mean latency": "2.81 ms"
+  }
+}

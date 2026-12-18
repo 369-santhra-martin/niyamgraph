@@ -1,3 +1,4 @@
+from backend.adversarial import CASES as ADVERSARIAL
 from backend.provisions import bootstrap
 from backend.heldout import benchmark
 
@@ -108,7 +109,13 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 )
             if path == "/api/evaluate":
-                return self.reply(dict(**evaluate(db), challenge=benchmark(db)))
+                return self.reply(
+                    dict(
+                        **evaluate(db),
+                        challenge=benchmark(db),
+                        adversarial=benchmark(db, ADVERSARIAL)
+                    )
+                )
             if path in ["/api/source", "/api/file", "/api/preview"]:
                 params = parse_qs(u.query)
                 key = params["id"][0]

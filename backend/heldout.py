@@ -127,7 +127,7 @@ def benchmark(db, cases=CASES):
         for r in results
         if r["category"] in ("boundary", "knowledge", "partial", "conflict")
     ]
-    pct = lambda a, b: f"{a/max(1,b):.1%}"
+    pct = lambda a, b: f"{a/b:.1%}" if b else "N/A"
     return dict(
         cases=results,
         metrics={
