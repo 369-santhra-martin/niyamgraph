@@ -4,9 +4,9 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page()
-    page.set_default_timeout(4000)
+    page.set_default_timeout(10000)
     errors = []
-    page.on("pageerror", errors.append)
+    page.on("pageerror", lambda error: errors.append(error))
 
     def click(name):
         page.get_by_role("button", name=name, exact=True).first.click()

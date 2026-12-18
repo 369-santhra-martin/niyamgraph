@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 from html import escape
 from bs4 import BeautifulSoup
-import fitz
+import pymupdf as fitz
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.utils import simpleSplit
 

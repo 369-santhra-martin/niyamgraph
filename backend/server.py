@@ -1,6 +1,6 @@
 """Single-user loopback API. No network import or model selection via HTTP."""
 
-import fitz
+import pymupdf as fitz
 import json, logging, os, re, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
