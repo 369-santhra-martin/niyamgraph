@@ -1,21 +1,32 @@
 # Development status
 
-The offline research workspace is ready for review. Production regulatory use and live cloud integrations remain unverified. Work started at bfb22b3 on main.
+Offline review build on feat/temporal-workbench, draft PR 1. The service is private, single-user and intended for fictional research. No live API calls, infrastructure changes or hosted workflows were used for this update.
 
-## Implemented and checked locally
+[Architecture and recovery](docs/architecture.md) · [Chromium captures](docs/screens.md) · [Attribution audit](docs/identity.md)
 
-- React, TypeScript and Python workspace with dated conversations, local saves and search history, document archive, source highlights, original previews, version comparison, clickable ancestry and paragraph nodes, evaluation and ingestion views. Screenshots are linked in README.
-- 192 fictional document releases across 48 families, 372 paragraphs, three formats and 12 withdrawals. Local SHA-256 archive, incremental ingestion, bitemporal version resolution, recursive traversal and offline topic-vector cache.
-- Six research stages with optional ADK orchestration. Strict extractive generation rejects modified claims, quote text and citations. Imported RBI documents remain outside the answer corpus.
-- Python 3.12 passed 70 tests including the original 51. This included a real local Google ADK 2.17.1 run, mock neural vectors and model outputs, URL restrictions, malicious source text, conflicts, date corrections, HTTP controls and all 192 effective-date boundaries.
-- The original workflow passed 80/80 cases, including 64 first-result checks and 16 withdrawals. The additional ten curated questions passed 10/10. Precision and recall at rank one, dated case accuracy and exact quote support each measured 100% on this small set. One warm API run averaged 1.46 ms per question and zero model tokens. These measurements do not establish general factual accuracy. There is no independent external benchmark.
-- Node 24 type check and bundle succeeded. Chromium exercised citations, PDF decoding, comparison, save and restore, historical follow-up, search, graph, refresh, evaluation and 390px layout. Docker served the index and 192-document catalog as a non-root user with networking disabled.
-- Airflow 3.4.1 ran both tasks and staged 372 rows. A first successful run logged a SQLAlchemy MissingGreenlet shutdown error. A second run with SQLite pooling disabled finished cleanly and added zero duplicates. The temporary Airflow environment was removed after testing.
+## Observed validation
 
-## Open work and decisions
+- Python 3.12 passed 83 tests, retaining all 70 baseline tests. The original workflow passed 80/80 including 16 withdrawals. The original dashboard regression passed 10/10. The optional ADK test ran the local six-stage pipeline. SequentialAgent has a deprecation warning.
+- The 192 original documents plus 12 instruments produced 204 documents, 386 paragraphs and 14 provision events. Airflow 3.4.1 added 12 records to the previous database and zero on replay. Removing the isolated PAY-2 paragraph failed the publication gate. Reprocessing restored both export checksums and the recovery DAG succeeded with zero additions. The first build's SQLite pooling issue was avoided by disabling pooling.
+- Chromium traversed all eight pages on desktop and mobile, checked 390-pixel overflow and exercised citation highlighting, PDF decode, comparison, saved session restore, historical follow-up, graph zoom and filtering, keyboard activation, Escape and focus return. This is targeted coverage rather than a full accessibility audit.
+- The React build passed type checking. The non-root Docker runtime used the prebuilt frontend with networking disabled. It served HTTP 200, listed 204 documents and 386 chunks and answered grievance and transfer queries. An initial two-second readiness wait was too short. Eight seconds worked. The default Node stage was not rebuilt in this final check.
+- Terraform 1.11.4 validated the unchanged configuration after backend-disabled initialization. SQLGlot parsed the BigQuery event script and the versions script with the unsupported ASSERT statement expressed as a SELECT for the parser. BigQuery execution and cloud loading remain unverified.
 
-1. Live RBI retrieval returned HTTP 403 for the June 2025 example. Validate direct downloads and extraction with authorized real samples. Operator-supplied metadata needs review. There is no OCR, automatic legal interpretation or same-day correction support.
-2. Gemini and neural embeddings were tested through substitutes only. Live use requires separate cost and privacy authorization. The local semantic model is a topic projection. Gemini is constrained to ordered evidence or abstention. The agent follows one topic at a time and recognizes limited follow-up phrasing. Evaluate independent paraphrases and adversarial inputs before reliance. Migrate the deprecated ADK SequentialAgent before a future breaking upgrade.
-3. Warehouse SQL and Terraform are review artifacts. No BigQuery load, Terraform apply, cloud deployment or paid API call occurred. Validate schema evolution and SQL against an approved sandbox. GitHub Actions is manual pending runner quota confirmation.
-4. Directions use complete replacement snapshots with stable paragraph numbers. Add partial amendments, paragraph renumbering, cross-family links, more complex source layouts and reviewed conflict resolution. The graph currently covers version and paragraph relationships. Historical search includes superseded documents.
-5. Keep the service private. The local server has no multi-user access control, encrypted session store or production audit trail. Client-side saves are browser-specific. Add identity, retention controls, isolated document parsing and a security review before any shared deployment.
+## Evaluation record
+
+| Run | Passed | Precision | Recall | Temporal | Required abstention | Exact citations |
+|---|---:|---:|---:|---:|---:|---:|
+| [First challenge](docs/heldout-initial.json) | 26/30 | 83.3% | 95.2% | 100% | 80% | 100% |
+| [First fixes](docs/heldout.json) | 29/30 | 100% | 95.2% | 100% | 100% | 100% |
+| [Vocabulary rerun](docs/evaluation-latest.json) | 30/30 | 100% | 100% | 100% | 100% | 100% |
+| [Fresh cases](docs/evaluation-latest.json) | 12/12 | 100% | 100% | 100% | 100% | 100% |
+
+The first failures involved fees, lender scope, location and grievance resolution. The encoder discarded the unfamiliar noun “resolution”. Vocabulary-constrained word forms now map it to the learned verb. The 30 cases became regression data after inspection. Twelve new cases were reserved for the subsequent run. Latest observed median and mean latencies were 1.16 and 3.98 ms on the rerun, 1.00 and 1.13 ms on fresh cases. These measure local answer calls with a cache, excluding HTTP and rendering.
+
+Precision and recall count the leading paragraph per returned document. Exact citation accuracy checks all emitted text against the source, not relevance or legal entailment. Temporal accuracy covers labeled boundary, knowledge, conflict and partial cases. Abstention measures refusal on expected negatives. These small synthetic sets share the product domain and do not establish general accuracy.
+
+## Scope and remaining work
+
+The local model performs genuine inference over a narrow synthetic vocabulary. It is not a pretrained general language model. Gemini generation and external embeddings remain mock-tested. Live RBI access previously returned HTTP 403. No retry or bypass was attempted in this update. Authorized manual imports remain separate, unverified and excluded from answers. OCR and real regulatory interpretation need independent validation.
+
+The new event rules cover authored relationships and minute-level corrections within the fictional transfer examples. Arbitrary legal conflict detection and automatic renumbering extraction are out of scope for this implementation. Before any shared use, add authentication, tenant isolation, audited retention, stronger document sandboxing and independent evaluation. No production deployment is authorized.
