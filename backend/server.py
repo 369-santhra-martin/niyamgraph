@@ -1,3 +1,5 @@
+from backend.provisions import bootstrap, load
+
 """Single-user loopback API. No network import or model selection via HTTP."""
 
 import pymupdf as fitz
@@ -62,7 +64,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError()
                 data = json.loads(self.rfile.read(n))
                 if path == "/api/seed":
-                    return self.reply(dict(added=seed(db)))
+                    return self.reply(dict(added=bootstrap(db)))
                 if (
                     path != "/api/ask"
                     or not isinstance(data, dict)
@@ -74,6 +76,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(
                     dict(
                         docs=catalog(db),
+                        events=(
+                            [
+                                dict(r)
+                                for r in db.execute(
+                                    "select * from ledger order by recorded desc"
+                                )
+                            ]
+                            if db.execute(
+                                "select 1 from sqlite_master where name='ledger'"
+                            ).fetchone()
+                            else []
+                        ),
                         text={
                             row[0]: row[1]
                             for row in db.execute(
@@ -160,7 +174,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     with closing(connect()) as db:
-        seed(db)
+        bootstrap(db)
     ThreadingHTTPServer(
         (os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8002"))), Handler
     ).serve_forever()

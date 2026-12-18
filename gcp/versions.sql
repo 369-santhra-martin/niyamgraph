@@ -24,7 +24,7 @@ CREATE OR REPLACE TABLE FUNCTION niyamgraph.applicable(as_of DATE, known_by DATE
 AS (
  WITH eligible AS (
  SELECT * FROM niyamgraph.clause_scd
- WHERE published<=as_of AND effective<=as_of AND known<=known_by
+ WHERE family NOT IN ('DFA-PAY','DFA-REC','DFA-CLR','DFA-CHK') AND published<=as_of AND effective<=as_of AND known<=known_by
  AND (recorded_until IS NULL OR known_by<recorded_until)
  QUALIFY DENSE_RANK() OVER(PARTITION BY family ORDER BY effective DESC)=1
  ), winners AS (

@@ -12,20 +12,21 @@ from airflow.sdk import dag, task
 def documents():
     @task
     def index_sources():
-        from backend.store import connect, seed
+        from backend.store import connect
+        from backend.provisions import bootstrap
 
-        return seed(connect())
+        return bootstrap(connect())
 
     @task
     def quality_and_stage(added):
         from backend.store import connect
-        from backend.warehouse import export
+        from backend.warehouse import publish
         from backend.evaluation import evaluate
 
         db = connect()
         if not all(case["passed"] for case in evaluate(db)["cases"]):
             raise ValueError("Temporal regression")
-        return dict(added=added, rows=export(db))
+        return dict(added=added, rows=publish(db))
 
     quality_and_stage(index_sources())
 

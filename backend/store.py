@@ -244,7 +244,7 @@ def resolve(db, asof, known, entity):
         for r in db.execute(
             """with eligible as (
  select *,dense_rank() over(partition by family order by effective desc) pos from history
- where source='fictional' and entity=? and published<=? and effective<=? and known<=? and (recorded_until is null or recorded_until>?)),
+ where family not in ('DFA-PAY','DFA-REC','DFA-CLR','DFA-CHK') and source='fictional' and entity=? and published<=? and effective<=? and known<=? and (recorded_until is null or recorded_until>?)),
  winners as (select *,count(*) over(partition by family) competing from eligible where pos=1)
  select * from winners join chunks using(id,known) where action!='Withdrawn' and competing=1 order by family,para""",
             (entity, day(asof), asof, day(known), known),
