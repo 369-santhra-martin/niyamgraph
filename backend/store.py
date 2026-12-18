@@ -224,6 +224,7 @@ def ingest(db, raw, fmt, source="fictional", metadata=None):
 
 def seed(db):
     with db:
+        db.execute("BEGIN IMMEDIATE")
         return sum(ingest(db, encode(m, b, f), f) for m, b, f in fixtures())
 
 
