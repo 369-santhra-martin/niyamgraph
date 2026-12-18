@@ -37,9 +37,9 @@ MATCH = re.compile(
 )
 DATE = re.compile(r"\b\d{4}-\d\d-\d\d\b")
 UNSUPPORTED = re.compile(
-    r"\b(?:thousand|million|billion|crores?|lakhs?|half|quarter|double|twice|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|\w+ty|hundred)\b\s*(?:"
+    r"\b(?:thousand|million|billion|crores?|lakhs?|half|quarter|double|twice|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b\s*(?:"
     + UNIT
-    + r"|\d|hours?|days?)\b|\b(?:crores?|lakhs?|million|billion|thousand|hundred|per\s+(?:day|week|month|year|hour)|percentage points?)\b|[<>≤≥]|\d\s*(?:/|[-–+]\s*\d)"
+    + r"|\d|hours?|days?)\b|\b(?:dozen|half|twice|double|crores?|lakhs?|million|billion|thousand|hundred|per\s+(?:annum|day|week|month|year|hour)|percentage points?)\b|[<>≤≥]|\d\s*(?:/|[-–+]\s*\d)"
 )
 
 
@@ -47,7 +47,7 @@ def parse(text):
     text = DATE.sub(" ", normalize("NFKC", text).casefold())
     text = re.sub(r"\bbasis points?\b", "bps", text)
     text = re.sub(r"\bper cent\b", "percent", text)
-    if UNSUPPORTED.search(text):
+    if re.search(r"[-+−–]\s*\d", text) or UNSUPPORTED.search(text):
         raise ValueError("Unsupported magnitude or expression")
     values = []
 
@@ -65,15 +65,27 @@ def parse(text):
         values and re.search(r"\b(?:" + UNIT + r")\b", rest)
     ):
         raise ValueError("Unparsed quantity")
+    if values and re.search(r"\b(?:under|over)\s+\d", text):
+        raise ValueError("Unsupported inequality")
+    if values and re.search(
+        r"\b(?:less than|more than|fewer than|greater than|or less|or more|approximately|about to|around|plus|minus|roughly)\b|[/~≈]",
+        rest,
+    ):
+        raise ValueError("Unsupported comparator or rate")
     return values, rest
 
 
 def supported(question, body):
     try:
-        claims, _ = parse(question)
+        claims, premise = parse(question)
         if not claims:
             return True
-        evidence, _ = parse(body)
+        evidence, source = parse(body)
+        for words in (("minimum", "at least"), ("maximum", "at most", "within")):
+            if any(word in premise for word in words) and not any(
+                word in source for word in words
+            ):
+                return False
         return len(claims) == 1 and claims[0] in evidence
     except ValueError:
         return False

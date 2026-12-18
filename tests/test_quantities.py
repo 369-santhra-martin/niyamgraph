@@ -25,6 +25,20 @@ class QuantityTests(unittest.TestCase):
         ]:
             self.assertFalse(supported(q, "within 12 hours."), q)
 
+    def test_modifiers(self):
+        for q in [
+            "fewer than 12 hours",
+            "12 hours and a half",
+            "12 hours per annum",
+            "− 12 hours",
+            "dozen seconds",
+            "at least 12 hours",
+            "12 hours/transaction",
+        ]:
+            self.assertFalse(supported(q, "within 12 hours"), q)
+        self.assertTrue(supported("maximum 720 minutes", "within 12 hours"))
+        self.assertTrue(supported("identity 12 days", "within 12 days"))
+
     def test_calendar(self):
         self.assertTrue(supported("12 mos", "1 year"))
         self.assertFalse(supported("30 days", "1 month"))
