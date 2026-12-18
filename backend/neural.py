@@ -57,6 +57,20 @@ class Encoder:
                 w += "s"
             elif w not in self.index and w.endswith("s"):
                 w = w[:-1]
+            # Only accept morphological variants present in the training vocabulary.
+            if w not in self.index:
+                for suffix, ending in (
+                    ("ution", "ve"),
+                    ("ication", "y"),
+                    ("ation", "e"),
+                    ("ed", "e"),
+                    ("ed", ""),
+                    ("ing", "e"),
+                    ("ing", ""),
+                ):
+                    if w.endswith(suffix) and w[: -len(suffix)] + ending in self.index:
+                        w = w[: -len(suffix)] + ending
+                        break
             if w in self.index:
                 x[self.index[w]] = 1
         return x / max(1, np.linalg.norm(x))

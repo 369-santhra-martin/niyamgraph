@@ -66,11 +66,11 @@ CASES = [
 ]
 
 
-def benchmark(db):
+def benchmark(db, cases=CASES):
     results = []
     retrieved = expected = matches = verified = cited = neg = abstained = 0
     times = []
-    for category, q, gold, *options in CASES:
+    for category, q, gold, *options in cases:
         d, k, t = options + ["2025-06-01", "2025-12-31", "23:59"][len(options) :]
         if category == "document attack":
             # Use a disposable database so an adversarial fixture cannot enter the archive.

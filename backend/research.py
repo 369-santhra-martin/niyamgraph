@@ -191,7 +191,7 @@ def rank_topic(s):
     neural = os.environ.get("NIYAM_ENCODER", "neural") == "neural"
     provider = encoder().embed if neural else concept_vector
     cache = s["cache"] or Cache(
-        s["db"], "ng-mlp-v2" if neural else "local-topics-v1", None, provider
+        s["db"], "ng-mlp-v3" if neural else "local-topics-v1", None, provider
     )
     if s["cache"]:
         query = cache.get(q, "RETRIEVAL_QUERY")
