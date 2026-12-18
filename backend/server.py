@@ -68,7 +68,8 @@ class Handler(BaseHTTPRequestHandler):
                 if (
                     path != "/api/ask"
                     or not isinstance(data, dict)
-                    or set(data) - set("q asof known entity previous compare".split())
+                    or set(data)
+                    - set("q asof known entity previous compare clock".split())
                 ):
                     raise ValueError()
                 return self.reply(configured(db, **data))

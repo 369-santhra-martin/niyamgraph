@@ -4,6 +4,8 @@ import asyncio, json, os, re, time, math
 from backend.store import resolve, day, ENTITIES, TOPICS
 from embeddings import Cache
 from gemini import generate
+from backend.provisions import lookup, cutoff, active
+from backend.neural import encoder
 
 ALIASES = {
     "kyc": "identity",
@@ -63,7 +65,7 @@ def understand(s):
     if not isinstance(previous, str) or len(previous) > 500:
         raise ValueError("Invalid follow-up")
     day(s["asof"])
-    day(s["known"])
+    cutoff(s["known"], s["clock"])
     dates = re.findall(r"\b\d{4}-\d\d-\d\d\b", q)
     if len(dates) > 2 or re.search(r"(?<![-0-9])(?:19|20)\d{2}(?![-0-9])", q):
         raise ValueError("Use complete dates in YYYY-MM-DD format.")
@@ -73,13 +75,26 @@ def understand(s):
         s["compare"] = day(dates[0])
     if s.get("compare"):
         day(s["compare"])
-    if previous and re.match(
-        r"(?i)(and |what about|how about|compare|what changed|then|earlier)", q
+    if previous and (
+        not terms(q)
+        or re.match(
+            r"(?i)(and |what about|how about|compare|what changed|then|earlier)", q
+        )
     ):
         q = previous + " " + q
     s["query"] = q
+    s["context"] = re.sub(r"\d{4}-\d{2}-\d{2}", "", q).strip()[:500]
+    if (
+        not s.get("compare")
+        and previous
+        and re.search(r"(?i)compare|changed", q)
+        and dates
+        and s["prior_date"] != s["asof"]
+    ):
+        s["compare"] = s["prior_date"]
     s["blocked"] = bool(
         DANGER.search(q)
+        or (s["entity"] != "Banks" and re.search(r"\bbanks?\b", q, re.I))
         or any(e.lower() in q.lower() and e != s["entity"] for e in ENTITIES)
         or re.search(
             r"\b(?:not|never|forbidden|prohibited|may|allowed|tax|taxes|mortgage|interest|punishment|salary|dividend)\b",
@@ -103,21 +118,67 @@ def validity(s):
 
 
 def research(s):
+    if s["blocked"]:
+        return
+    # Resolve each requested topic against the same clocks. Fail closed on partial coverage.
+    pieces = re.split(r"\s+(?:and|also|plus|&)\s+|[;?]\s*", s["query"], flags=re.I)
+    pieces = [p for p in pieces if terms(p)]
+    if (
+        not pieces
+        or len(pieces) > 4
+        or any(
+            terms(piece)
+            <= {
+                "review",
+                "customer",
+                "report",
+                "risk",
+                "limit",
+                "record",
+                "payment",
+                "transfer",
+            }
+            for piece in pieces
+        )
+    ):
+        return
+    groups = []
+    for piece in pieces:
+        sub = dict(s, query=piece, hits=[])
+        if not lookup(sub):
+            rank_topic(sub)
+            if len(sub["rows"]) == 2:
+                other = {(r["family"], r["para"]): r for r in sub["rows"][1]}
+                prior = [other.get((r["family"], r["para"])) for r in sub["hits"]]
+                sub["hits"] = sub["hits"] + prior if all(prior) else []
+        if sub["hits"] and any(DANGER.search(r["body"]) for r in sub["hits"]):
+            s["reason"] = "Untrusted instructions detected"
+            return
+        if not sub["hits"]:
+            s["reason"] = sub.get("reason", "Insufficient applicable evidence")
+            s["conflicts"] = sub.get("conflicts", [])
+            return
+        groups.append(sub["hits"])
+    s["groups"] = groups
+
+
+def rank_topic(s):
     q = s["query"]
     keys = terms(q)
     if s["blocked"] or not keys or not s["rows"][0]:
         return
-    cache = s["cache"] or Cache(s["db"], "local-topics-v1", None, concept_vector)
-    if not any(keys & terms(" ".join(t)) for t in TOPICS):
-        return
-    query = (
-        cache.get(q, "RETRIEVAL_QUERY")
-        if s["cache"]
-        else concept_vector(q, None, None, None)
+    neural = os.environ.get("NIYAM_ENCODER", "neural") == "neural"
+    provider = encoder().embed if neural else concept_vector
+    cache = s["cache"] or Cache(
+        s["db"], "ng-mlp-v1" if neural else "local-topics-v1", None, provider
     )
-    if not s["cache"]:
+    if s["cache"]:
+        query = cache.get(q, "RETRIEVAL_QUERY")
+    else:
+        query = provider(q, None, None, None)
         norm = math.hypot(*query)
-        query = [x / norm for x in query]
+        query = [v / norm for v in query]
+    semantic = {}
 
     def score(r):
         body = terms(r["body"])
@@ -126,10 +187,12 @@ def research(s):
         similarity = overlap / math.sqrt(len(keys) * len(body | title))
         if query and not DANGER.search(r["body"]):
             v = cache.get(r["body"], "RETRIEVAL_DOCUMENT")
-            similarity += sum(x * y for x, y in zip(v, query, strict=True))
+            cos = sum(x * y for x, y in zip(v, query, strict=True))
+            semantic[r["family"], r["para"]] = cos
+            similarity += 0.55 * cos
         return (
             (overlap + similarity + 0.4 * len(keys & title) + 0.3 * len(keys & body))
-            if overlap or (similarity > 0.7 and s["cache"] is not None)
+            if overlap or (neural and similarity > 0.40 and len(keys) >= 2)
             else 0
         )
 
@@ -142,7 +205,10 @@ def research(s):
         + " "
         + " ".join(r["body"] for _, r in ranked if r["family"] == top["family"])
     )
-    if len(keys & subject) / len(keys) < 0.5:
+    if (
+        len(keys & subject) / len(keys) < 0.5
+        and semantic.get((top["family"], top["para"]), 0) < 0.75
+    ):
         return
     for title, *_ in TOPICS:
         if terms(title) <= keys and not top["title"].startswith(title):
@@ -162,10 +228,25 @@ def research(s):
 
 
 def comparison(s):
-    if len(s["rows"]) == 2:
-        other = {(r["family"], r["para"]): r for r in s["rows"][1]}
-        prior = [other.get((r["family"], r["para"])) for r in s["hits"]]
-        s["hits"] = s["hits"] + prior if all(prior) else []
+    for i, d in enumerate([s["asof"], s["compare"]]):
+        if not d:
+            continue
+        seen = set()
+        for group in s.get("groups", []):
+            width = len(group) // (2 if s["compare"] else 1)
+            for row in group[i * width : (i + 1) * width]:
+                key = (row["id"], row["para"])
+                if key not in seen:
+                    seen.add(key)
+                    s["hits"].append(dict(row, answer_date=d))
+    clean = re.sub(r"\d{4}-\d\d-\d\d", "", s["query"])
+    for number, unit in re.findall(
+        r"\b(\d+)\s*(hours?|days?|months?|years?|weeks?|percent|%)?", clean, re.I
+    ):
+        claim = (number + " " + unit.lower().replace("%", "percent")).strip()
+        if not any(re.search(r"\b" + claim + r"\b", r["body"]) for r in s["hits"]):
+            s["hits"] = []
+            s["reason"] = "The numerical premise lacks support"
 
 
 def compose(s):
@@ -198,7 +279,17 @@ def compose(s):
 
 def verify(s):
     if s["claims"] != s["expected"] or any(
-        not s["db"]
+        r["entity"] != s["entity"]
+        or r["effective"] > r["answer_date"]
+        or r["known"] > s["known"]
+        or (
+            r.get("provision")
+            and active(s["db"], r["answer_date"], s["known"], s["clock"])
+            .get(r["provision"], {})
+            .get("id")
+            != r["id"]
+        )
+        or not s["db"]
         .execute(
             "SELECT 1 FROM chunks WHERE id=? AND known=? AND para=? AND body=?",
             (r["id"], r["known"], r["para"], r["body"]),
@@ -252,10 +343,13 @@ def ask(
     model=None,
     cache=None,
     adk=False,
+    clock="23:59",
 ):
     start = time.perf_counter()
     s = dict(
         db=db,
+        clock=clock,
+        prior_date=asof,
         q=q,
         asof=asof,
         known=known,
@@ -277,6 +371,11 @@ def ask(
     return {k: s[k] for k in ("hits", "verified", "tokens", "asof", "compare")} | dict(
         ms=round((time.perf_counter() - start) * 1000, 2),
         mode="Gemini" if model else "Offline",
+        conflicts=s.get("conflicts", []),
+        reason=s.get("reason", ""),
+        context=s["context"],
+        confidence="Exact source match" if s["verified"] else "Abstained",
+        encoder="External" if cache else os.getenv("NIYAM_ENCODER", "neural"),
     )
 
 
