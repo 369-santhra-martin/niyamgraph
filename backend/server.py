@@ -4,7 +4,9 @@ from backend.heldout import benchmark
 
 """Single-user loopback API. No network import or model selection via HTTP."""
 
+import base64, hmac, sqlite3
 import pymupdf as fitz
+from backend import store
 import json, logging, os, re, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
@@ -22,7 +24,24 @@ def page_count(row):
         return len(pdf)
 
 
+def hosted_access():
+    host = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+    if "RENDER" not in os.environ and host is None:
+        return None
+    if not host or not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.onrender\.com", host):
+        raise RuntimeError("Expected the assigned Render hostname")
+    password = os.getenv("NIYAM_DEMO_PASSWORD", "")
+    if not re.fullmatch(r"[!-~]{24,}", password):
+        raise RuntimeError("Generate NIYAM_DEMO_PASSWORD with at least 24 printable ASCII characters")
+    if any(os.getenv(key, "0") != "0" for key in ("NIYAM_LIVE", "NIYAM_ADK")):
+        raise RuntimeError("Render demo requires offline mode")
+    return host.lower(), base64.b64encode(("demo:" + password).encode("ascii"))
+
+
 class Handler(BaseHTTPRequestHandler):
+    timeout = 20
+    access = hosted_access()
+
     def log_message(self, *args):
         pass
 
@@ -37,13 +56,16 @@ class Handler(BaseHTTPRequestHandler):
             "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'",
         )
         self.send_header("Cache-Control", "no-store")
+        if status == 401:
+            self.send_header("WWW-Authenticate", 'Basic realm="NiyamGraph"')
         if attachment:
             self.send_header(
                 "Content-Disposition", 'attachment; filename="' + attachment + '"'
             )
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        if self.command != "HEAD":
+            self.wfile.write(data)
         logging.info(
             json.dumps(dict(route=self.path.split("?")[0][:80], status=status))
         )
@@ -51,8 +73,24 @@ class Handler(BaseHTTPRequestHandler):
     def handle_api(self):
         u = urlsplit(self.path)
         path = u.path
-        if self.headers.get("Host", "").split(":")[0] not in ["127.0.0.1", "localhost"]:
+        hosts = (self.access[0],) if self.access else ("127.0.0.1", "localhost")
+        if self.headers.get("Host", "").split(":")[0].lower() not in hosts:
             return self.reply({}, 403)
+        if self.command in ("GET", "HEAD") and path == "/healthz":
+            # Keep probes read-only, without rebuilding indexes or running inference.
+            uri = (store.ROOT / "index.db").resolve().as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(uri, uri=True, timeout=1)) as db:
+                if not db.execute("SELECT 1 FROM ledger LIMIT 1").fetchone():
+                    return self.reply({"status": "unavailable"}, 503)
+            return self.reply({"status": "ok"})
+        if self.access:
+            scheme, _, token = self.headers.get("Authorization", "").partition(" ")
+            if scheme.lower() != "basic" or not hmac.compare_digest(
+                token.encode("latin-1"), self.access[1]
+            ):
+                return self.reply({"error": "Sign in to NiyamGraph"}, 401)
+        if self.command == "HEAD":
+            return self.reply({}, 405)
         with closing(connect()) as db:
             if self.command == "POST":
                 n = int(self.headers.get("Content-Length", 0))
@@ -184,6 +222,7 @@ class Handler(BaseHTTPRequestHandler):
             )
 
     do_POST = do_GET
+    do_HEAD = do_GET
 
 
 if __name__ == "__main__":
