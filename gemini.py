@@ -10,4 +10,4 @@ def generate(task,evidence):
     req=Request(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key})
     with urlopen(req,timeout=30) as response: result=json.load(response)
     parts=result.get('candidates',[{}])[0].get('content',{}).get('parts',[])
-    return {'status':'generated_unverified','text':'\n'.join(p['text'] for p in parts if 'text' in p)}
+    return {'status':'generated_unverified','tokens':result.get('usageMetadata',{}).get('totalTokenCount'),'text':'\n'.join(p['text'] for p in parts if 'text' in p)}

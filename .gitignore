@@ -4,3 +4,7 @@ __pycache__/
 .env
 .venv/
 raw/
+node_modules/
+dist/
+.state/
+*.db-*

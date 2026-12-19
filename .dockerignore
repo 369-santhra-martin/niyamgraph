@@ -3,3 +3,7 @@ __pycache__
 .env
 .git
 *.zip
+frontend/node_modules
+.state
+.venv
+frontend/dist
