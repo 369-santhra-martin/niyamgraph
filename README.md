@@ -2,9 +2,19 @@
 
 A local research workspace for exploring how fictional financial directions change over time. The Demo Financial Authority is fictional. The separate RBI archive requires human review. Never use this system to determine real obligations.
 
-![Research workspace](docs/research.png)
+## Dashboard previews
 
-[Source viewer](docs/source.png) · [Version comparison](docs/comparison.png) · [Mobile layout](docs/mobile.png) · [All screens](docs/screens.md) · [Architecture and data model](docs/architecture.md) · [Validation and open work](DEVELOPMENT_STATUS.md)
+**Research workspace** — temporal document retrieval, evidence and citation review.
+
+[![NiyamGraph research workspace](docs/research.png)](docs/research.png)
+
+| Historical version comparison | Knowledge graph |
+| --- | --- |
+| [![Historical version comparison showing changes between fictional regulatory provisions](docs/comparison.png)](docs/comparison.png) | [![Interactive knowledge graph showing provision relationships](docs/graph.png)](docs/graph.png) |
+
+*Click any screenshot to view it at full resolution. The screenshots use the fictional demo corpus.*
+
+[Source viewer](docs/source.png) · [Evaluation dashboard](docs/evaluation.png) · [Mobile layout](docs/mobile.png) · [All screens](docs/screens.md) · [Architecture and data model](docs/architecture.md) · [Validation and open work](DEVELOPMENT_STATUS.md)
 
 ## Run in a development environment
 
